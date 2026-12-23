@@ -208,8 +208,8 @@ router.get('/members', async (req, res) => {
     } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-// GET /api/health
-router.get('/health', async (req, res) => {
+// GET /api/health-metrics
+router.get('/health-metrics', async (req, res) => {
     res.json({ ci_pass_rate: 94, open_issues: 23, stale_prs: 3, review_rate: 91 });
 });
 

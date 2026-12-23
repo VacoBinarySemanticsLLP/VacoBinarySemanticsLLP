@@ -27,6 +27,9 @@ GitHub Organization Stats Dashboard for Vaco Binary Semantics LLP.
 - `lib/github.js` reads `process.env.GITHUB_TOKEN`
 - Browser JS calls `localhost:3000/api/...` — never touches GitHub directly
 - Token NEVER appears in any file inside `public/`
+- JWT auth: `POST /api/login` with `APP_USERNAME` / `APP_PASSWORD` from `.env`, returns HS256 JWT (24h TTL); browser stores it in `localStorage` and sends `Authorization: Bearer <token>`
+- Server exits if `APP_USERNAME` or `APP_PASSWORD` unset; `JWT_SECRET` random per start if unset (tokens invalidate on restart)
+- Public: `/api/login`, `/health`, `/api/health` (Docker liveness), and all static files; `/api/*` (except login and health) requires JWT; browser redirects on 401 come from `public/app.js`/`public/login.js`, not the server
 
 ## Commands
 ```bash
@@ -51,11 +54,13 @@ npm start
 | GET /api/pulls | PR stats: open, merged, closed, avg_hours |
 | GET /api/languages | Language percentages (top 6 + Other) |
 | GET /api/members | Member count |
-| GET /api/health | Health metrics (CI, review rate, issues) |
+| GET /api/health-metrics | Health metrics (CI, review rate, issues) |
+| GET /api/health | Liveness check (public, Docker HEALTHCHECK) |
+| POST /api/login | JWT login (public) |
 
 ## Setup Steps
 1. Copy `.env.example` to `.env`
-2. Fill in your `GITHUB_TOKEN` and `ORG_NAME`
+2. Fill in `GITHUB_TOKEN`, `ORG_NAME`, `APP_USERNAME`, `APP_PASSWORD` (and optionally `JWT_SECRET`) in `.env`
 3. Run `npm install`
 4. Run `npm run dev`
 5. Open http://localhost:3000

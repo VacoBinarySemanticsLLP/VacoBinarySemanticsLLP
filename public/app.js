@@ -16,8 +16,18 @@ let refreshTimer = null;
 let countdownInterval = null;
 
 // === API HELPERS ===
+const TOKEN_KEY = 'vaco_dashboard_token';
+
 async function apiFetch(endpoint) {
-    const response = await fetch(`/api${endpoint}`);
+    const token = localStorage.getItem(TOKEN_KEY);
+    const response = await fetch(`/api${endpoint}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+    });
+    if (response.status === 401) {
+        localStorage.removeItem(TOKEN_KEY);
+        window.location.replace('/login.html');
+        throw new Error('Authentication required');
+    }
     if (!response.ok) {
         const error = await response.json().catch(() => ({}));
         throw new Error(error.error || `API error: ${response.status}`);
@@ -615,7 +625,7 @@ async function init() {
             apiFetch('/contributors'),
             apiFetch('/pulls'),
             apiFetch('/languages'),
-            apiFetch('/health'),
+            apiFetch('/health-metrics'),
             apiFetch('/issues'),
             apiFetch('/releases'),
             apiFetch('/topics'),
@@ -669,5 +679,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (window.feedItems) renderFeed(window.feedItems, e.target.dataset.filter);
     }));
     document.getElementById('retry-btn').addEventListener('click', init);
-    init();
+    document.getElementById('logout-btn').addEventListener('click', () => {
+        clearInterval(refreshTimer);
+        clearInterval(countdownInterval);
+        localStorage.removeItem(TOKEN_KEY);
+        window.location.replace('/login.html');
+    });
+    if (localStorage.getItem(TOKEN_KEY)) init();
+    else window.location.replace('/login.html');
 });
